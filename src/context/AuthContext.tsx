@@ -1,7 +1,36 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import type { AuthError, Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabaseClient'
 import type { StaffRole } from '../types/domain'
+
+/**
+ * ログインに失敗した理由。どんな失敗でも同じ文面を出していると、
+ * 「パスワード違い」と「端末に古いアプリが残っている」の区別が付かず原因を追えない
+ * (2026-12-10、PCのブラウザに古い版が残っていてログインできない、ということが実際に起きた)
+ */
+export type SignInFailure = {
+  reason: 'credentials' | 'unconfirmed' | 'rateLimit' | 'network' | 'staleApp' | 'unknown'
+  /** 問い合わせ用の手がかり(エラーコード) */
+  detail: string
+}
+
+function signInFailureReason(error: AuthError): SignInFailure['reason'] {
+  // 通信そのものができていない(圏外・オフライン・接続先に届かない)
+  if (error.name === 'AuthRetryableFetchError' || !navigator.onLine) return 'network'
+  switch (error.code) {
+    case 'invalid_credentials':
+      return 'credentials'
+    case 'email_not_confirmed':
+      return 'unconfirmed'
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
+      return 'rateLimit'
+  }
+  if (error.status === 429) return 'rateLimit'
+  // 接続キーが拒否された = 端末に古いアプリ本体が残っている(キーは新しい形式に変わっている)
+  if (error.status === 401 || error.status === 403) return 'staleApp'
+  return 'unknown'
+}
 
 interface AuthContextValue {
   session: Session | null
@@ -15,7 +44,7 @@ interface AuthContextValue {
    */
   roleLoading: boolean
   isAdmin: boolean
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  signIn: (email: string, password: string) => Promise<{ error: SignInFailure | null }>
   signOut: () => Promise<void>
 }
 
@@ -78,7 +107,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signIn(email: string, password: string) {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    return { error: error?.message ?? null }
+    if (!error) return { error: null }
+    // 画面に出す文言を選べるよう、種類まで返す(どんな失敗でも同じ文面だと原因が追えない)
+    return { error: { reason: signInFailureReason(error), detail: error.code ?? `${error.status ?? ''}` } }
   }
 
   async function signOut() {

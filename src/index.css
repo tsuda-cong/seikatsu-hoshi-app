@@ -2531,3 +2531,11 @@ input {
 .page.page-wide {
   max-width: 1400px;
 }
+
+/* ログインの失敗理由に添える手がかり(問い合わせ用。本文より目立たせない) */
+.login-error-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  opacity: 0.7;
+}
