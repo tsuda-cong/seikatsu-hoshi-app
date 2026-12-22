@@ -2553,27 +2553,33 @@ input {
   }
 }
 
-/* 日付の行に出す「未割当 ◯件」。押すと最初の未割当まで画面が動く */
-.unassigned-badge {
+/* 日付の行に出す「未割当 ◯件」。押すと最初の未割当まで画面が動く。
+   塗りつぶしにして、欄の赤い文字より一段強く見えるようにしている。
+   日付の行の中にあるボタンなので、`.date-nav button` の指定に負けないよう .date-nav から書く */
+.date-nav .unassigned-badge {
   padding: 6px 12px;
   border: 1px solid #c0362c;
   border-radius: 999px;
-  background: transparent;
-  color: #c0362c;
+  background: #c0362c;
+  color: #fff;
   font-weight: 600;
 }
 
-.unassigned-badge:hover {
-  background: rgba(192, 54, 44, 0.1);
+.date-nav .unassigned-badge:hover {
+  background: #a82d24;
+  border-color: #a82d24;
 }
 
+/* 暗い配色では、他のボタン(--accent)と同じく明るい地に暗い文字にする */
 @media (prefers-color-scheme: dark) {
-  .unassigned-badge {
+  .date-nav .unassigned-badge {
+    background: #f2867c;
     border-color: #f2867c;
-    color: #f2867c;
+    color: #17171b;
   }
 
-  .unassigned-badge:hover {
-    background: rgba(242, 134, 124, 0.15);
+  .date-nav .unassigned-badge:hover {
+    background: #ff9d94;
+    border-color: #ff9d94;
   }
 }
