@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { AppDataProvider } from './context/AppDataContext'
 import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute'
 import { Layout } from './components/Layout'
+import { UpdateBanner } from './components/UpdateBanner'
 import { LoginPage } from './pages/LoginPage'
 import { SetPasswordPage } from './pages/SetPasswordPage'
 import { WeeklyProgramPage } from './pages/WeeklyProgramPage'
@@ -185,6 +186,8 @@ export default function App() {
     <HashRouter>
       <AuthProvider>
         <AppRoutes />
+        {/* 新しい版が出ていたら知らせる(裏に回っている間は黙って入れ替わる) */}
+        <UpdateBanner />
       </AuthProvider>
     </HashRouter>
   )

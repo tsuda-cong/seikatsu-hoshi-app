@@ -82,11 +82,11 @@ export function MemberHistoryPage() {
   // 全体平均は選んだ人に依らないので、名簿全体の履歴から一度だけ求める
   const poolAveragesAsMember = useMemo(
     () => buildPoolBaselines(historyRows, 'member', programTypes, members, today),
-    [historyRows, programTypes, members],
+    [historyRows, programTypes, members, today],
   )
   const poolAveragesAsPartner = useMemo(
     () => buildPoolBaselines(historyRows, 'partner', programTypes, members, today),
-    [historyRows, programTypes, members],
+    [historyRows, programTypes, members, today],
   )
 
   const neverAssigned = useMemo(
