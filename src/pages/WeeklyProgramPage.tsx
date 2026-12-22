@@ -768,6 +768,30 @@ export function WeeklyProgramPage() {
   const chairman = openingProgram
     ? assignments.find((a) => a.program_id === openingProgram.id)?.member
     : undefined
+  // まだ誰も入っていない欄の数。最後に1〜2件だけ残ったときに見落とさないよう、日付の行に出す。
+  // 開会・閉会の言葉は司会者欄で決まるので、司会者1件として数える(二重に数えない)
+  const unassignedCount = (() => {
+    if (!isAdmin) return 0
+    let count = openingProgram || closingProgram ? (chairman ? 0 : 1) : 0
+    for (const program of sortedPrograms) {
+      const programType = program.program_types
+      if (!programType || CHAIRMAN_TYPE_NAMES.includes(programType.name)) continue
+      const assignment = assignments.find((a) => a.program_id === program.id)
+      if (!assignment?.member) count += 1
+      if (programType.needs_partner && !assignment?.partner) count += 1
+    }
+    return count
+  })()
+
+  /** 未割当の件数を押したとき、最初の未割当の欄まで画面を動かす(固定している部分に隠れない位置へ) */
+  function scrollToFirstUnassigned() {
+    const target = document.querySelector('.week-pager .assignment-value.assignment-empty')
+    if (!target) return
+    const sticky = document.querySelector('.week-sticky')
+    const offset = (sticky?.getBoundingClientRect().bottom ?? 0) + 8
+    window.scrollBy({ top: target.getBoundingClientRect().top - offset, behavior: 'smooth' })
+  }
+
   const chairmanCandidates = openingType
     ? getEligibleCandidates({
         members,
@@ -885,6 +909,12 @@ export function WeeklyProgramPage() {
               <AssignmentReadonly member={chairman} />
             )}
           </div>
+        )}
+
+        {isAdmin && !manageMode && unassignedCount > 0 && (
+          <button type="button" className="unassigned-badge" onClick={scrollToFirstUnassigned}>
+            未割当 {unassignedCount}件
+          </button>
         )}
 
         {isAdmin && (

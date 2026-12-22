@@ -2539,3 +2539,41 @@ input {
   font-size: 11px;
   opacity: 0.7;
 }
+
+/* まだ誰も入っていない欄。塗らずに文字だけ赤くする
+   (週を作った直後は全部が未割当なので、塗ると一面赤になって意味をなさない)。
+   管理者の画面(AssignmentCell)だけに出る。閲覧者側は AssignmentReadonly なので変わらない */
+.assignment-value.assignment-empty {
+  color: #c0362c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .assignment-value.assignment-empty {
+    color: #f2867c;
+  }
+}
+
+/* 日付の行に出す「未割当 ◯件」。押すと最初の未割当まで画面が動く */
+.unassigned-badge {
+  padding: 6px 12px;
+  border: 1px solid #c0362c;
+  border-radius: 999px;
+  background: transparent;
+  color: #c0362c;
+  font-weight: 600;
+}
+
+.unassigned-badge:hover {
+  background: rgba(192, 54, 44, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .unassigned-badge {
+    border-color: #f2867c;
+    color: #f2867c;
+  }
+
+  .unassigned-badge:hover {
+    background: rgba(242, 134, 124, 0.15);
+  }
+}
