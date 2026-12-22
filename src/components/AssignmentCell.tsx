@@ -22,6 +22,11 @@ interface AssignmentCellProps {
   talkDateInWeek?: string | null
   /** 候補一覧で参考に出す担当日の見出し(例: 実演) */
   referenceLabel?: string | null
+  /**
+   * 空のときに赤く出すかどうか。まだ1件も割り当てていない週(これから取り掛かる週)では
+   * 全部が空なので、赤くすると一面赤になって意味をなさない。1件でも入ってから目立たせる
+   */
+  emphasizeEmpty?: boolean
 }
 
 export function AssignmentCell({
@@ -38,6 +43,7 @@ export function AssignmentCell({
   proximityTooltip,
   talkDateInWeek,
   referenceLabel,
+  emphasizeEmpty,
 }: AssignmentCellProps) {
   const [open, setOpen] = useState(false)
 
@@ -65,7 +71,9 @@ export function AssignmentCell({
     <div className="assignment-cell">
       <button
         type="button"
-        className={`assignment-value ${currentMember ? '' : 'assignment-empty'} ${proximityClass}`}
+        className={`assignment-value ${
+          currentMember ? '' : `assignment-empty${emphasizeEmpty ? ' assignment-empty-todo' : ''}`
+        } ${proximityClass}`}
         onClick={() => setOpen((v) => !v)}
         disabled={saving}
         title={tooltip}

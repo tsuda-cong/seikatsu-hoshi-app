@@ -768,6 +768,10 @@ export function WeeklyProgramPage() {
   const chairman = openingProgram
     ? assignments.find((a) => a.program_id === openingProgram.id)?.member
     : undefined
+  // この週に1件でも割り当て済みがあるか。まだ何も入っていない週は「これから取り掛かる週」なので、
+  // 未割当を赤くしても一面赤になるだけで意味をなさない。1件でも入ってから目立たせる
+  const weekStarted = assignments.some((a) => a.member_id || a.partner_id)
+
   // まだ誰も入っていない欄の数。最後に1〜2件だけ残ったときに見落とさないよう、日付の行に出す。
   // 開会・閉会の言葉は司会者欄で決まるので、司会者1件として数える(二重に数えない)
   const unassignedCount = (() => {
@@ -901,6 +905,7 @@ export function WeeklyProgramPage() {
                 candidates={chairmanCandidates}
                 referenceDate={referenceDate}
                 talkDateInWeek={chairman ? (talkDatesInWeek.get(chairman.id)?.[0] ?? null) : null}
+                emphasizeEmpty={weekStarted}
                 saving={savingChairman}
                 placeholder="未選択"
                 onAssign={handleAssignChairman}
@@ -911,7 +916,7 @@ export function WeeklyProgramPage() {
           </div>
         )}
 
-        {isAdmin && !manageMode && unassignedCount > 0 && (
+        {isAdmin && !manageMode && weekStarted && unassignedCount > 0 && (
           <button type="button" className="unassigned-badge" onClick={scrollToFirstUnassigned}>
             未割当 {unassignedCount}件
           </button>
@@ -1252,6 +1257,7 @@ export function WeeklyProgramPage() {
                           assignment?.member ? (talkDatesInWeek.get(assignment.member.id)?.[0] ?? null) : null
                         }
                         referenceLabel={referenceLabel}
+                        emphasizeEmpty={weekStarted}
                         onAssign={(memberId) => upsertAssignment(program.id, { member_id: memberId })}
                       />
                     ) : (
@@ -1279,6 +1285,7 @@ export function WeeklyProgramPage() {
                           assignment?.partner ? (talkDatesInWeek.get(assignment.partner.id)?.[0] ?? null) : null
                         }
                         referenceLabel={partnerProgramType?.reference_pool ?? null}
+                        emphasizeEmpty={weekStarted}
                         onAssign={(memberId) => upsertAssignment(program.id, { partner_id: memberId })}
                       />
                     )}

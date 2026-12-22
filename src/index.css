@@ -2541,14 +2541,16 @@ input {
 }
 
 /* まだ誰も入っていない欄。塗らずに文字だけ赤くする
-   (週を作った直後は全部が未割当なので、塗ると一面赤になって意味をなさない)。
+   (塗ると行全体が赤くなって、他の印が見えなくなるため)。
+   赤くするのは、その週に1件でも割り当て済みがあるときだけ(assignment-empty-todo)。
+   まだ何も入っていない週は「これから取り掛かる週」で、全部が空なので目立たせる意味がない。
    管理者の画面(AssignmentCell)だけに出る。閲覧者側は AssignmentReadonly なので変わらない */
-.assignment-value.assignment-empty {
+.assignment-value.assignment-empty-todo {
   color: #c0362c;
 }
 
 @media (prefers-color-scheme: dark) {
-  .assignment-value.assignment-empty {
+  .assignment-value.assignment-empty-todo {
     color: #f2867c;
   }
 }
